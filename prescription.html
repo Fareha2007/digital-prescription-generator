@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prescription & Case Paper - Yaseen Clinic</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Team Style Guide CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Header (hidden when printing) -->
+    <header class="no-print bg-white border-bottom py-3 mb-4 w-100">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a href="index.html" class="btn btn-outline-primary btn-sm">&larr; Back to Patient Registry</a>
+            <h4 class="fw-bold m-0" style="color: var(--primary);">Yaseen Clinic</h4>
+            <button onclick="window.print()" class="btn btn-primary btn-sm px-4">Print Prescription / Save PDF</button>
+        </div>
+    </header>
+
+    <main class="container mb-5" style="max-width: 900px;">
+
+        <!-- PATIENT BANNER (hidden when printing) -->
+        <div class="no-print card p-3 mb-4 border-0 shadow-sm bg-white">
+            <span class="badge bg-light text-dark border font-monospace mb-1 align-self-start" id="dispPatientId">...</span>
+            <h4 class="fw-bold m-0" id="dispName" style="color: var(--primary);">Loading...</h4>
+            <p class="text-secondary small m-0" id="dispDetails"></p>
+        </div>
+
+        <!-- SECTION 1: CONSULTATION FORM (hidden when printing) -->
+        <div class="no-print card p-4 border-0 shadow-sm mb-5">
+            <h4 class="fw-bold mb-3" style="color: var(--primary);">Record Clinical Consultation</h4>
+
+            <form id="visitForm">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Visit Date</label>
+                        <input type="date" id="visitDate" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Attending Doctor</label>
+                        <select id="doctor" class="form-select" required>
+                            <option value="Dr. A. Zaki">Dr. A. Zaki</option>
+                            <option value="Dr. Samina Zaki">Dr. Samina Zaki</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Clinical Notes &amp; Symptoms</label>
+                    <textarea id="notes" class="form-control" rows="3" placeholder="e.g. Chronic headache, fatigue for 2 weeks..."></textarea>
+                </div>
+
+                <!-- Remedies box + autocomplete picker -->
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Prescription &amp; Remedies</label>
+                    <textarea id="remedies" class="form-control" rows="4" required
+                        placeholder="Use the picker below, or type here"></textarea>
+
+                    <div class="mt-2 d-flex align-items-center gap-2 flex-wrap">
+                        <small class="text-muted fw-semibold">Quick Add Remedy:</small>
+                        <input type="text" id="remedyPicker" list="remedyList" class="form-control form-control-sm"
+                               placeholder="Type 2-3 letters, then pick..." style="max-width: 300px;">
+                        <datalist id="remedyList"></datalist>
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="addSuggestedRemedy()">+ Add to List</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="copyLastRemedies()">Copy last visit's remedies</button>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="index.html" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-4">Save Visit</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- SECTION 2: A4 CASE PAPER (updates live, prints) -->
+        <div class="d-flex justify-content-center">
+            <div class="a4">
+                <!-- Letterhead -->
+                <div class="border-bottom border-dark pb-3 mb-3">
+                    <h3 class="fw-bold text-center m-0">YASEEN HOMOEOPATHIC CLINIC &amp; COUNSELLING CENTER</h3>
+                    <div class="d-flex justify-content-between mt-2 doc-info">
+                        <div>
+                            <strong>Dr. A. Zaki</strong>
+                            <p class="m-0">M.D. (Hom.), M.Sc. (Psychology)</p>
+                            <p class="m-0">Reg. No. 31803</p>
+                        </div>
+                        <div class="text-end">
+                            <strong>Dr. Samina Zaki</strong>
+                            <p class="m-0">B.H.M.S., C.P.C., NLP (Counselling)</p>
+                            <p class="m-0">Reg. No. 31031</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Patient details -->
+                <div class="p-3 border border-dark mb-4">
+                    <div class="row">
+                        <div class="col-6 mb-2"><strong>Patient Name:</strong> <span id="printName">---</span></div>
+                        <div class="col-6 mb-2 text-end"><strong>Date:</strong> <span id="printDate">---</span></div>
+                        <div class="col-6"><strong>Patient ID:</strong> <span id="printId">---</span></div>
+                        <div class="col-6 text-end"><strong>Age / Gender:</strong> <span id="printAgeGender">---</span></div>
+                    </div>
+                </div>
+
+                <!-- Clinical notes -->
+                <div class="mb-4">
+                    <h6 class="fw-bold border-bottom border-dark pb-1 text-uppercase" style="font-size: 13px;">Clinical Notes &amp; Complaints</h6>
+                    <p id="printNotes" style="white-space: pre-line; min-height: 40px;"></p>
+                </div>
+
+                <!-- Remedies -->
+                <div class="flex-grow-1 mb-4">
+                    <h5 class="fw-bold border-bottom border-dark pb-1 text-uppercase"><span style="font-size: 1.6rem;">&#8478;</span> Prescription &amp; Remedies</h5>
+                    <div id="printRemedies" class="fs-6 lh-lg" style="white-space: pre-line; min-height: 150px;"></div>
+                </div>
+
+                <!-- Signature -->
+                <div class="border-top border-dark pt-3 mt-auto d-flex justify-content-end">
+                    <div class="text-center" style="width: 220px;">
+                        <div style="height: 40px;"></div>
+                        <div class="border-top border-dark pt-1">
+                            <p class="small fw-bold m-0">Doctor's Signature</p>
+                            <p class="small m-0" id="printDoc"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="api.js"></script>
+    <script>
+        // ---------- 1. Which patient? (from the address: prescription.html?id=P-2026-001) ----------
+        const patientId = new URLSearchParams(window.location.search).get("id");
+        let patient = null;     // filled from the database
+        let visits = [];        // this patient's earlier visits, newest first
+
+        // ---------- 2. Load the patient from the database and fill the page ----------
+        async function loadPatientData() {
+            if (!patientId) {
+                alert("No Patient ID provided!");
+                window.location.href = "index.html";
+                return;
+            }
+            try {
+                const data = await getPatient(patientId);       // asks server.js -> MySQL
+                patient = data.patient;
+                visits = data.visits || [];
+            } catch (err) {
+                alert("Patient not found: " + err.message + "\nID in the address: " + patientId);
+                window.location.href = "index.html";
+                return;
+            }
+
+            document.getElementById("dispPatientId").textContent = patient.patient_id;
+            document.getElementById("dispName").textContent = patient.name;
+            document.getElementById("dispDetails").textContent =
+                patient.age + " Yrs / " + patient.gender + " | Phone: " + patient.phone +
+                " | Previous visits: " + visits.length;
+
+            document.getElementById("printName").textContent = patient.name;
+            document.getElementById("printId").textContent = patient.patient_id;
+            document.getElementById("printAgeGender").textContent = patient.age + " Yrs / " + patient.gender;
+
+            // Default date = today, and fill the remedy autocomplete list
+            document.getElementById("visitDate").value = new Date().toLocaleDateString("en-CA");
+            document.getElementById("remedyList").innerHTML =
+                REMEDIES.map(function (r) { return '<option value="' + esc(r) + '">'; }).join("");
+
+            updatePreview();
+        }
+
+        // ---------- 3. Live preview: copies the form onto the paper ----------
+        function updatePreview() {
+            document.getElementById("printDate").textContent = fmtDate(document.getElementById("visitDate").value);
+            document.getElementById("printDoc").textContent = document.getElementById("doctor").value;
+            document.getElementById("printNotes").textContent = document.getElementById("notes").value;
+            document.getElementById("printRemedies").textContent = document.getElementById("remedies").value;
+        }
+
+        // ---------- 4. Autocomplete: add the picked remedy as a numbered line ----------
+        function addSuggestedRemedy() {
+            const picker = document.getElementById("remedyPicker");
+            const box = document.getElementById("remedies");
+            if (picker.value.trim() === "") return;
+
+            if (box.value.trim() === "") {
+                box.value = "1. " + picker.value;
+            } else {
+                const lineCount = box.value.trim().split("\n").length + 1;
+                box.value = box.value.trim() + "\n" + lineCount + ". " + picker.value;
+            }
+            picker.value = "";
+            updatePreview();
+        }
+
+        // ---------- 5. Copy the last visit's remedies ----------
+        function copyLastRemedies() {
+            if (visits.length === 0) { alert("This patient has no earlier visit."); return; }
+            document.getElementById("remedies").value = visits[0].remedies || "";
+            updatePreview();
+        }
+
+        // ---------- 6. Save the visit to the database ----------
+        document.getElementById("visitForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            try {
+                await addVisit({
+                    patientId: patientId,
+                    visitDate: document.getElementById("visitDate").value,
+                    doctor: document.getElementById("doctor").value,
+                    notes: document.getElementById("notes").value.trim(),
+                    remedies: document.getElementById("remedies").value.trim()
+                });
+                alert("Consultation saved successfully!");
+                window.location.href = "index.html";
+            } catch (err) {
+                alert("Save failed: " + err.message);
+            }
+        });
+
+        // ---------- 7. Start ----------
+        loadPatientData();
+        document.getElementById("visitForm").addEventListener("input", updatePreview);
+    </script>
+</body>
+</html>
