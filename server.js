@@ -1,6 +1,7 @@
 // server.js - connects the web pages to your MySQL database.
 // Run:  npm install   then   node server.js   then open http://localhost:3000
 
+require("dotenv").config();
 const express = require("express");
 const mysql = require("mysql2/promise");
 
